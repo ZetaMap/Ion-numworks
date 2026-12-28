@@ -9,7 +9,7 @@ This is a porting of the Numworks module, and add other methods created by other
 This library needs Python 3.8 or newer. You can download it on [pypi.org](https://pypi.org/project/ion-numworks), download files of the [latest release](https://github.com/ZetaMap/Ion-numworks/releases/latest), or simply run this command: ``pip install ion-numworks``. <br>
 To also get the [kandinsky module](https://github.com/ZetaMap/Kandinsky-Numworks), use: ``pip install ion-numworks[kandinsky]`` <br>
 To install from local folder, use: ``pip install .`` <br>
-No other library is needed, except pynput on MacOS.
+No other library is needed, except pynput on MacOS. Without the kandinsky window, MacOS also asks you to allow your terminal or IDE to read the keyboard, in ``System Settings > Privacy & Security``.
 
 
 ### How it works

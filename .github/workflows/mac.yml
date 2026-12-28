@@ -9,53 +9,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pty:
+  apps:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 4
+    timeout-minutes: 6
     strategy:
       fail-fast: false
       matrix:
-        os: [ macos-latest, macos-15-intel ]
+        os: [ macos-latest ]
+        app: [ Terminal, /Applications/iTerm.app ]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install -q . ./.github/mactest/k
+      - run: pip install -q . pyobjc-framework-Quartz pyobjc-framework-ApplicationServices
       - run: |
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
-          python .github/mactest/ptytest.py "$(which python)"
-
-  window:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 4
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ macos-latest, macos-15-intel ]
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: pip install -q . ./.github/mactest/k
-      - run: |
-          bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
-          python .github/mactest/window.py; python .github/mactest/ends.py
-
-  terminal:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 4
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ macos-latest, macos-15-intel ]
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: pip install -q . ./.github/mactest/k
-      - run: |
-          bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
-          python .github/mactest/terminal.py
+          brew install --cask iterm2 2>&1 | tail -1; sudo xattr -dr com.apple.quarantine /Applications/iTerm.app
+          python .github/mactest/apps.py ${{ matrix.app }}

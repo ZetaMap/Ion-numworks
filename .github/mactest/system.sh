@@ -8,7 +8,7 @@ P
 DB="/Library/Application Support/com.apple.TCC/TCC.db"; sudo sqlite3 "$DB" ".schema access" | head -0 | tr '\n' ' ' | cut -c1-900; echo
 # this machine is thrown away after the test: let python and Terminal read and send the keys
 PY=$(python -c "import os, sys; print(os.path.realpath(sys.executable))"); N=$(sudo sqlite3 "$DB" "select count(*) from pragma_table_info('access')")
-for c in "$PY" "$(python -c 'import sys; print(sys.executable)')" /bin/bash com.apple.Terminal com.googlecode.iterm2; do t=1; case $c in com.*) t=0;; esac
+for c in "$PY" "$(python -c 'import sys; print(sys.executable)')" /bin/bash com.apple.Terminal; do t=1; case $c in com.*) t=0;; esac
   for s in Accessibility ListenEvent PostEvent ScreenCapture; do sudo sqlite3 "$DB" "insert or replace into access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags) values ('kTCCService$s', '$c', $t, 2, 4, 1, 'UNUSED', 0)" || echo "refused: $s $c"; done; done
 sudo killall tccd 2>/dev/null; sleep 1
 python -c "import Quartz; print('now, post events:', Quartz.CGPreflightPostEventAccess(), '| listen:', Quartz.CGPreflightListenEventAccess())"

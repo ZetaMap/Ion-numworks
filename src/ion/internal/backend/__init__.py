@@ -25,11 +25,10 @@ if sys.platform == "win32":
 else:
   console = nameless = foreground = False
   with suppress(OSError):
-    if sys.platform == "darwin": from .macos import MacKeyboard as SystemKeyboard
-    else: from .x11 import X11Keyboard as SystemKeyboard
-    backends.append(system := SystemKeyboard())
+    from .x11 import X11Keyboard
+    backends.append(x11 := X11Keyboard())
     # Tkinter do not set window property '_NET_WM_PID', so IDLE and Thonny do not tell that they own their window
-    console, nameless = system.console_pid, 0 in system.window_pids()
+    console, nameless = x11.console_pid, 0 in x11.window_pids()
   with suppress(OSError): foreground = os.tcgetpgrp(0 if os.isatty(0) else 1) == os.getpgrp()
   # On wayland we cannot locate all windows due to "security reasons", so read the terminal itself
   if foreground and not console:

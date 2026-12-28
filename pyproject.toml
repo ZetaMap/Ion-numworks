@@ -19,8 +19,6 @@ classifiers = [
   "Typing :: Typed",
 ]
 requires-python = ">=3.8"
-# TODO: try to remove this last dependency, by reading the terminal itself on macOS too (needs a real Mac)
-dependencies = ["pynput; sys_platform == 'darwin'"]
 
 [project.optional-dependencies]
 kandinsky = ["kandinsky>=3"]
