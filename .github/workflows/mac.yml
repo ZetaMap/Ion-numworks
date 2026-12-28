@@ -44,6 +44,5 @@ jobs:
       - run: |
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
           python .github/mactest/idle.py
-          python .github/mactest/both.py
+          python .github/mactest/window.py
           env -u ION_OS_MODE python .github/mactest/ptykill.py "$(which python)"
-          python .github/mactest/ptytest.py "$(which python)"

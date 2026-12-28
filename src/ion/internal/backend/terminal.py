@@ -1,4 +1,4 @@
-"""The keys typed in the terminal itself, where nothing else can read them: with Wayland, SSH, tmux or a bare console.
+"""The keys typed in the terminal itself, where nothing else can read them: with Wayland, macOS, SSH, tmux or a bare console.
 
 The terminals that know the keyboard protocol of kitty tell when a key is pressed and released. The others only repeat
 the character of the key that is held: it is considered released when it stops.

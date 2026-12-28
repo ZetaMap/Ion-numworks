@@ -9,16 +9,17 @@ This is a porting of the Numworks module, and add other methods created by other
 This library needs Python 3.8 or newer. You can download it on [pypi.org](https://pypi.org/project/ion-numworks), download files of the [latest release](https://github.com/ZetaMap/Ion-numworks/releases/latest), or simply run this command: ``pip install ion-numworks``. <br>
 To also get the [kandinsky module](https://github.com/ZetaMap/Kandinsky-Numworks), use: ``pip install ion-numworks[kandinsky]`` <br>
 To install from local folder, use: ``pip install .`` <br>
-No other library is needed, except pynput on MacOS. Without the kandinsky window, MacOS also asks you to allow your terminal or IDE to read the keyboard, in ``System Settings > Privacy & Security``.
+No other library is needed.
 
 
 ### How it works
 If your script uses kandinsky, the keys are read directly from its window. <br>
 Otherwise, they are read from the console, or the IDE, running the script.
 
-On Linux with Wayland, or with SSH, the keys are read by the terminal itself:
+On Linux with Wayland, on MacOS, or with SSH, the keys are read by the terminal itself:
 * **kitty, foot, Ghostty, VS Code, ...** *(the ones that know the [kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/))* tell exactly when a key is pressed and released.
 * **GNOME Terminal** and the others only repeat the character of the held key. So ion sees a short press, then nothing until the repetition starts, and never sees ``shift`` and ``alpha`` alone. To have better controls, reduce the repeat delay of the keyboard in the system settings, or import kandinsky to use its window.
+* On MacOS, the arrows, ``OK``, ``back``, ``home``, ``onOff``, ``shift``, ``alpha`` and ``backspace`` are always exact, whatever the terminal. *(except with SSH or tmux)*
 * With an AZERTY keyboard, type ``^`` twice or use AltGr+9, because terminals wait for the next letter before giving it.
 
 If there is no terminal, like in some IDEs, the kandinsky window is opened to type in it. *(only if the module is installed)*
@@ -177,5 +178,6 @@ os.environ['ION_DISABLE_KANDINSKY_INPUT_ONLY'] = ''
 # Allow to get inputs from entire system, like previous version of library
 # Note: Wayland doesn't allow it, except for the windows still using X11.
 #       But KDE can, with 'Always' in System Settings > Application Permissions > Legacy X11 App Support
+#       MacOS only gives the keys that don't type anything, like the arrows
 os.environ['ION_ENABLE_GET_INPUT_EVERYWHERE'] = ''
 ```
