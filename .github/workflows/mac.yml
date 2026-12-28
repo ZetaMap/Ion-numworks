@@ -23,9 +23,6 @@ jobs:
         run: bash .github/mactest/system.sh
       - name: Kandinsky window
         run: python .github/mactest/window.py
-      - name: Ends of a script
+      - name: Activate the window
         if: always()
-        run: python .github/mactest/ends.py
-      - name: Terminal
-        if: always()
-        run: python .github/mactest/terminal.py
+        run: python .github/mactest/activate.py

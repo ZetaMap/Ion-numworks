@@ -5,8 +5,7 @@ print("post events:", Quartz.CGPreflightPostEventAccess(), "| listen:", Quartz.C
 from ApplicationServices import AXIsProcessTrusted
 print("accessibility:", AXIsProcessTrusted())
 P
-DB="/Library/Application Support/com.apple.TCC/TCC.db"; sudo sqlite3 "$DB" ".schema access" | tr '\n' ' ' | cut -c1-900; echo
-sudo sqlite3 "$DB" "select service, client, auth_value from access" | head -40
+DB="/Library/Application Support/com.apple.TCC/TCC.db"; sudo sqlite3 "$DB" ".schema access" | head -0 | tr '\n' ' ' | cut -c1-900; echo
 # this machine is thrown away after the test: let python and Terminal read and send the keys
 PY=$(python -c "import os, sys; print(os.path.realpath(sys.executable))"); N=$(sudo sqlite3 "$DB" "select count(*) from pragma_table_info('access')")
 for c in "$PY" "$(python -c 'import sys; print(sys.executable)')" /bin/bash com.apple.Terminal; do t=1; [ "$c" = com.apple.Terminal ] && t=0
