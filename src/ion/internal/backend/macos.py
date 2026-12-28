@@ -20,7 +20,7 @@ class MacKeyboard(Keyboard):
     return pid
 
   def focus(self):
-    process, pid = c_uint64(), c_int()
+    process, pid = c_uint64(), c_int(-1)
     carbon.GetFrontProcess(byref(process))
     carbon.GetProcessPID(byref(process), byref(pid))
     return pid.value

@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ macos-latest ]
+        os: [ macos-latest, macos-15-intel ]
         app: [ Terminal, /Applications/iTerm.app ]
     steps:
       - uses: actions/checkout@v6
@@ -27,3 +27,23 @@ jobs:
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
           brew install --cask iterm2 2>&1 | tail -1; sudo xattr -dr com.apple.quarantine /Applications/iTerm.app
           python .github/mactest/apps.py ${{ matrix.app }}
+
+  other:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-latest, macos-15-intel ]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q . pyobjc-framework-Quartz pyobjc-framework-ApplicationServices git+https://github.com/ZetaMap/Kandinsky-Numworks@gtk
+      - run: |
+          bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
+          python .github/mactest/idle.py
+          python .github/mactest/both.py
+          env -u ION_OS_MODE python .github/mactest/ptykill.py "$(which python)"
+          python .github/mactest/ptytest.py "$(which python)"
