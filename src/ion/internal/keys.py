@@ -3,14 +3,14 @@
 # NOTE: the 'code' means the Numworks keyboard keycode, not a real keyboard keycode
 # The keys of the computer are the character they type, their names, or the codes given by the terminals ([) and by Windows (#)
 KEYS = (  # constant, code, name given by get_keys(), keys of the computer
-  ("LEFT", 0, "left", "left [d [57417u #37"),                ("UP", 1, "up", "up [a [57419u #38"),
-  ("DOWN", 2, "down", "down [b [57420u #40"),                ("RIGHT", 3, "right", "right [c [57418u #39"),
-  ("OK", 4, "OK", "return enter [13u [10u [57414u #13"),     ("BACK", 5, "back", "delete [3~ [57426u #46"),
-  ("HOME", 6, "home", "escape esc [27u #27"),                ("ONOFF", 7, "onOff", "end [f [4~ [8~ [57424u #35"),
-  ("SHIFT", 12, "shift", "shift shift_l shift_r [57441u [57447u #16"),
-  ("ALPHA", 13, "alpha", "ctrl ctrl_l ctrl_r control_l control_r [57442u [57448u #17"),  # normalize the modifier. E.g. ctrl_r -> ctrl
+  ("LEFT", 0, "left", "left [d [57417u #37 @123"),                ("UP", 1, "up", "up [a [57419u #38 @126"),
+  ("DOWN", 2, "down", "down [b [57420u #40 @125"),                ("RIGHT", 3, "right", "right [c [57418u #39 @124"),
+  ("OK", 4, "OK", "return enter [13u [10u [57414u #13 @36 @76"),     ("BACK", 5, "back", "delete [3~ [57426u #46 @117"),
+  ("HOME", 6, "home", "escape esc [27u #27 @53"),                ("ONOFF", 7, "onOff", "end [f [4~ [8~ [57424u #35 @119"),
+  ("SHIFT", 12, "shift", "shift shift_l shift_r [57441u [57447u #16 @56 @60"),
+  ("ALPHA", 13, "alpha", "ctrl ctrl_l ctrl_r control_l control_r [57442u [57448u #17 @59 @62"),  # normalize the modifier. E.g. ctrl_r -> ctrl
   ("XNT", 14, "xnt", "x"),                 ("VAR", 15, "var", "v"),
-  ("TOOLBOX", 16, "toolbox", '"'),         ("BACKSPACE", 17, "backspace", "backspace [127u [8u #8"),
+  ("TOOLBOX", 16, "toolbox", '"'),         ("BACKSPACE", 17, "backspace", "backspace [127u [8u #8 @51"),
   ("EXP", 18, "exp", "e"),                 ("LN", 19, "ln", "n"),
   ("LOG", 20, "log", "l"),                 ("IMAGINARY", 21, "imaginary", "i"),
   ("COMMA", 22, "comma", ","),             ("POWER", 23, "power", "^ dead_circumflex"),
