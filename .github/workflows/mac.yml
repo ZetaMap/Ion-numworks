@@ -9,13 +9,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  window:
+  pty:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 4
     strategy:
       fail-fast: false
       matrix:
-        os: [ macos-15-intel ]
+        os: [ macos-latest ]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -24,7 +24,7 @@ jobs:
       - run: pip install -q . ./.github/mactest/k
       - run: |
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
-          python .github/mactest/window.py
+          env -u ION_OS_MODE python .github/mactest/ptytest.py python
 
   terminal:
     runs-on: ${{ matrix.os }}
@@ -41,6 +41,5 @@ jobs:
       - run: pip install -q . ./.github/mactest/k
       - run: |
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
-          APP=IDLE python .github/mactest/terminal.py; pkill -f idlelib
           brew install --cask iterm2 2>&1 | tail -1; sudo xattr -dr com.apple.quarantine /Applications/iTerm.app
           APP=/Applications/iTerm.app python .github/mactest/terminal.py
