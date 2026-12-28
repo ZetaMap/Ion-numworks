@@ -6,8 +6,22 @@ This is a porting of the Numworks module, and add other methods created by other
 
 
 ### Installation
-You can download it on [pypi.org](https://pypi.org/project/ion-numworks), download files of the [latest release](https://github.com/ZetaMap/Ion-numworks/releases/latest), or simply run this command to install library: ``pip install ion-numworks``. <br>
-To install from local folder, use: ``pip install .``
+This library needs Python 3.8 or newer. You can download it on [pypi.org](https://pypi.org/project/ion-numworks), download files of the [latest release](https://github.com/ZetaMap/Ion-numworks/releases/latest), or simply run this command: ``pip install ion-numworks``. <br>
+To also get the [kandinsky module](https://github.com/ZetaMap/Kandinsky-Numworks), use: ``pip install ion-numworks[kandinsky]`` <br>
+To install from local folder, use: ``pip install .`` <br>
+No other library is needed, except pynput on MacOS.
+
+
+### How it works
+If your script uses kandinsky, the keys are read directly from its window. <br>
+Otherwise, they are read from the console, or the IDE, running the script.
+
+On Linux with Wayland, or with SSH, the keys are read by the terminal itself:
+* **kitty, foot, Ghostty, VS Code, ...** *(the ones that know the [kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/))* tell exactly when a key is pressed and released.
+* **GNOME Terminal** and the others only repeat the character of the held key. So ion sees a short press, then nothing until the repetition starts, and never sees ``shift`` and ``alpha`` alone. To have better controls, reduce the repeat delay of the keyboard in the system settings, or import kandinsky to use its window.
+* With an AZERTY keyboard, type ``^`` twice or use AltGr+9, because terminals wait for the next letter before giving it.
+
+If there is no terminal, like in some IDEs, the kandinsky window is opened to type in it. *(only if the module is installed)*
 
 
 ### More
@@ -100,6 +114,8 @@ I also created the porting of the [Numworks' Kandinsky module](https://github.co
 | Ans          | A                 | KEY_ANS              | 51
 | EXE          | Insert *(For MacOS: Shift+Return)*           | KEY_EXE              | 52
 
+*On AZERTY keyboards, the digits can be typed with Shift, with Caps Lock (except on MacOS), or with the numpad.*
+
 
 ### Environ variables
 > [!IMPORTANT]
@@ -131,9 +147,14 @@ os.environ['KANDINSKY_OS_MODE'] = '<number>'
 os.environ['ION_OS_MODE'] = '<number>'
 ```
 
+* To make VS Code only suggest the methods of this mode, also create a ``pyrightconfig.json`` file in the folder you open (without it, all the methods are suggested):
+```json
+{ "defineConstant": { "KANDINSKY_OS_MODE": "<number>" } }
+```
+
 * Enable debug mode:
 ```python
-# Print full error stacktrace, the pressed key and methods calls
+# Print full error stacktrace and the pressed keys
 os.environ['ION_ENABLE_DEBUG'] = ''
 ```
 
@@ -147,12 +168,14 @@ os.environ['ION_DISABLE_WARNINGS'] = ''
 ```python
 # This options allow keyboard inputs reading from the python console and the kandinsky window
 # By default it only reads the kandinsky window (only if focused by user)
-# Note: if kandinsky is not imported globally, this option is enabled by default
+# Note: if kandinsky is not imported, this option is enabled by default
 os.environ['ION_DISABLE_KANDINSKY_INPUT_ONLY'] = ''
 ```
 
 * Get keyboard inputs everywhere (not only from kandinsky window or python console):
 ```python
 # Allow to get inputs from entire system, like previous version of library
+# Note: Wayland doesn't allow it, except for the windows still using X11.
+#       But KDE can, with 'Always' in System Settings > Application Permissions > Legacy X11 App Support
 os.environ['ION_ENABLE_GET_INPUT_EVERYWHERE'] = ''
 ```
