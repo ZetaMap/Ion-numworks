@@ -25,7 +25,7 @@ class Window:
   def __init__(self):
     if getattr(sys, "frozen", False): raise RuntimeError("kandinsky needs a real python to open its window")
     self.opened = state.opened = True
-    self.process = Popen([sys.executable, "-S", "-c", CHILD, os.path.dirname(os.path.dirname(__file__))], stdin=PIPE, stdout=file)  # the window closes with stdin
+    self.process = Popen([sys.executable, "-c", CHILD, os.path.dirname(os.path.dirname(__file__))], stdin=PIPE, stdout=file)  # the window closes with stdin
 
   def loop(self):
     while self.process.poll() is None:

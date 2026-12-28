@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  stall:
+  window:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 6
     strategy:
@@ -24,7 +24,7 @@ jobs:
       - run: pip install -q . ./.github/mactest/k
       - run: |
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
-          python .github/mactest/stall.py
+          python .github/mactest/window.py
 
   brew:
     runs-on: ${{ matrix.os }}
@@ -36,10 +36,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: |
-          brew install -q python@3.14 python-tk@3.14 > /dev/null 2>&1
+          brew install -q python@3.14 python-tk@3.14 2>&1 | tail -2
           $(brew --prefix)/bin/python3.14 -m venv /tmp/v && /tmp/v/bin/pip install -q . ./.github/mactest/k && echo /tmp/v/bin >> "$GITHUB_PATH"
       - run: |
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
+          python -c "import _tkinter; print(_tkinter.__file__, _tkinter.TK_VERSION)"
           python .github/mactest/both.py
           python .github/mactest/window.py
           python .github/mactest/ends.py
