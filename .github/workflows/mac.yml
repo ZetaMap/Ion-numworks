@@ -4,10 +4,14 @@ on:
   push:
     branches: [ test-mac ]
 
+concurrency:
+  group: mac
+  cancel-in-progress: true
+
 jobs:
   mac:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
@@ -22,7 +26,13 @@ jobs:
       - name: System
         run: bash .github/mactest/system.sh
       - name: Kandinsky window
+        timeout-minutes: 2
         run: python .github/mactest/window.py
-      - name: Activate the window
+      - name: Activate the window, from the background
         if: always()
-        run: python .github/mactest/activate.py
+        timeout-minutes: 2
+        run: python .github/mactest/activate.py runner plain nothing ignoring running carbon force
+      - name: Activate the window, from Terminal
+        if: always()
+        timeout-minutes: 2
+        run: python .github/mactest/activate.py Terminal plain nothing ignoring running carbon force

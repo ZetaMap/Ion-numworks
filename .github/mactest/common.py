@@ -16,7 +16,7 @@ def front():
   return [(w["kCGWindowOwnerPID"], w.get("kCGWindowOwnerName"), w["kCGWindowLayer"], int(w["kCGWindowBounds"]["Width"]), int(w["kCGWindowBounds"]["Height"])) for w in ws]
 
 def picture(name, width=640):
-  subprocess.run(["screencapture", "-x", "/tmp/p.png"], timeout=20); subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "45", "-Z", str(width), "/tmp/p.png", "--out", "/tmp/p.jpg"], capture_output=True)
+  subprocess.run(["screencapture", "-x", "/tmp/p.png"], timeout=8); subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "45", "-Z", str(width), "/tmp/p.png", "--out", "/tmp/p.jpg"], capture_output=True)
   if os.path.exists("/tmp/p.jpg"): print(f"PICTURE {name} {base64.b64encode(open('/tmp/p.jpg', 'rb').read()).decode()}", flush=True); os.remove("/tmp/p.jpg")
   else: print("no picture", name)
 

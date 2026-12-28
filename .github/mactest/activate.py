@@ -15,15 +15,20 @@ open(W, "w").write(s.replace(a, '''  from ctypes import c_bool, c_int, c_long, c
   w = Window(); way = os.environ.get("KWAY", ""); w.root.after(300, lambda: activate(way)); w.loop()
 '''))
 def active():
-  return subprocess.run([sys.executable, "-c", "from AppKit import NSWorkspace\na = NSWorkspace.sharedWorkspace().frontmostApplication(); print(a.processIdentifier(), a.localizedName())"], capture_output=True, text=True).stdout.strip()
-print("active at first:", active())
-for where in "runner", "Terminal":
-  for way in "plain", "nothing", "ignoring", "activate", "running", "carbon", "force":
-    L = "/tmp/probe.log"; os.path.exists(L) and os.remove(L); cmd = f"KWAY={way} {sys.executable} {HERE}/probe.py {L} {way}"
-    if where == "runner": subprocess.run(["osascript", "-e", 'tell application "Finder" to activate'], capture_output=True); time.sleep(.5); p = subprocess.Popen(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    else: open("/tmp/p.command", "w").write(f"#!/bin/bash\n{cmd}\n"); os.chmod("/tmp/p.command", 0o755); subprocess.run(["open", "-a", "Terminal", "/tmp/p.command"])
-    t = time.time()
-    while time.time()-t < 15 and not (os.path.exists(L) and "pid" in open(L).read()): time.sleep(.1)
-    time.sleep(1.8); now = active(); pid = open(L).read().split()[1] if os.path.exists(L) else "?"; post(7, True); time.sleep(.2); post(7, False); time.sleep(.3)
-    while time.time()-t < 20 and "seen" not in open(L).read(): time.sleep(.2)
-    print(f"{where:9} {way:9} active: {now.split()[0] == pid} ({now}) | {open(L).read().split(chr(10))[1]}", flush=True); time.sleep(.6)
+  try: return subprocess.run([sys.executable, "-c", "from AppKit import NSWorkspace\na = NSWorkspace.sharedWorkspace().frontmostApplication(); print(a.processIdentifier(), a.localizedName())"], capture_output=True, text=True, timeout=6).stdout.strip() or "?"
+  except subprocess.TimeoutExpired: return "? too slow"
+L = "/tmp/probe.log"
+def read(): return open(L).read() if os.path.exists(L) else ""
+def wait(what, t):
+  end = time.time()+t
+  while time.time() < end and what not in read(): time.sleep(.1)
+print("active at first:", active(), flush=True); where = sys.argv[1]
+for way in sys.argv[2:]:
+  if os.path.exists(L): os.remove(L)
+  cmd = f"KWAY={way} {sys.executable} {HERE}/probe.py {L} {way}"
+  if where == "runner": subprocess.run(["open", "-a", "Finder"], timeout=5); time.sleep(.5); p = subprocess.Popen(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=open("/tmp/err", "w"))
+  else: open("/tmp/p.command", "w").write(f"#!/bin/bash\n{cmd} 2> /tmp/err\n"); os.chmod("/tmp/p.command", 0o755); subprocess.run(["open", "-a", "Terminal", "/tmp/p.command"], timeout=5)
+  wait("pid", 9); time.sleep(1.8); now = active(); pid = (read().split()+["-", "-"])[1]; post(7, True); time.sleep(.2); post(7, False); wait("seen", 8)
+  print(f"{where:9} {way:9} active: {now.split()[0] == pid} ({now}) | {(read().split(chr(10))+['', ''])[1]} {open('/tmp/err').read()[-200:]}", flush=True)
+  if way in ("nothing", "plain"): picture(where+way)
+  subprocess.run(["pkill", "-f", "probe.py"])
