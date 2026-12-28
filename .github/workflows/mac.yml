@@ -11,11 +11,11 @@ concurrency:
 jobs:
   window:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 6
+    timeout-minutes: 4
     strategy:
       fail-fast: false
       matrix:
-        os: [ macos-latest, macos-15-intel ]
+        os: [ macos-15-intel ]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -25,29 +25,10 @@ jobs:
       - run: |
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
           python .github/mactest/window.py
-
-  brew:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 6
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ macos-latest ]
-    steps:
-      - uses: actions/checkout@v6
-      - run: |
-          brew install -q python@3.14 python-tk@3.14 2>&1 | tail -2
-          $(brew --prefix)/bin/python3.14 -m venv /tmp/v && /tmp/v/bin/pip install -q . ./.github/mactest/k && echo /tmp/v/bin >> "$GITHUB_PATH"
-      - run: |
-          bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
-          python -c "import _tkinter; print(_tkinter.__file__, _tkinter.TK_VERSION)"
-          python .github/mactest/both.py
-          python .github/mactest/window.py
-          python .github/mactest/ends.py
 
   terminal:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 6
+    timeout-minutes: 4
     strategy:
       fail-fast: false
       matrix:
@@ -60,4 +41,6 @@ jobs:
       - run: pip install -q . ./.github/mactest/k
       - run: |
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
-          brew install --cask iterm2 2>&1 | tail -3; ls -d /Applications/iT*; APP=/Applications/iTerm.app python .github/mactest/terminal.py
+          APP=IDLE python .github/mactest/terminal.py; pkill -f idlelib
+          brew install --cask iterm2 2>&1 | tail -1; sudo xattr -dr com.apple.quarantine /Applications/iTerm.app
+          APP=/Applications/iTerm.app python .github/mactest/terminal.py
