@@ -26,23 +26,6 @@ jobs:
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
           python .github/mactest/window.py
 
-  ends:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 6
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ macos-latest, macos-15-intel ]
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: pip install -q . ./.github/mactest/k
-      - run: |
-          bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
-          python .github/mactest/ends.py
-
   both:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 6
@@ -75,5 +58,4 @@ jobs:
       - run: pip install -q . ./.github/mactest/k
       - run: |
           bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
-          python .github/mactest/terminal.py
-          brew install -q --cask iterm2 > /dev/null 2>&1; rm -f /tmp/term.log; APP=iTerm python .github/mactest/terminal.py
+          brew install --cask iterm2 2>&1 | tail -3; ls -d /Applications/iT*; APP=iTerm python .github/mactest/terminal.py

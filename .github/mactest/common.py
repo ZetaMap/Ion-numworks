@@ -36,3 +36,12 @@ def press_all(ion):
         first = bad.pop(); one(n, c, shifted); slow += 1
         if bad and bad[-1][0] == n: bad[-1] += first[1:]
   print(f"{len(KEYS)+len(SHIFTED)-len(bad)}/{len(KEYS)+len(SHIFTED)} keys ok, {slow} tried twice", *bad[:12], sep="\n  ", flush=True)
+
+def until_seen(ion):
+  """Press x until ion sees it: how long does the window take to get the keyboard?"""
+  begin = time.time(); n = 0
+  while time.time() < begin+15:
+    post(7, True); n += 1; seen = ion.keydown(ion.KEY_XNT); post(7, False)
+    if seen: break
+    if n < 4 or n % 8 == 0: print(f"  {time.time()-begin:.1f}s: nothing, active:", subprocess.run([sys.executable, "-c", "from AppKit import NSWorkspace; print(NSWorkspace.sharedWorkspace().frontmostApplication().localizedName())"], capture_output=True, text=True).stdout.strip())
+  print(f"x seen after {n} times, {time.time()-begin:.1f}s", flush=True)
