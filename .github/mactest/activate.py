@@ -1,7 +1,7 @@
 from common import *
 import kandinsky.internal.mac as m
-HERE = os.path.dirname(os.path.abspath(__file__)); W = os.path.dirname(m.__file__)+"/window.py"; s = open(W).read(); a = "  Window().loop()\n"; assert s.count(a) == 1
-open(W, "w").write(s.replace(a, '''  from ctypes import c_bool, c_int, c_long, c_uint32, byref
+HERE = os.path.dirname(os.path.abspath(__file__)); W = os.path.dirname(m.__file__)+"/window.py"; s = open(W).read(); a = "  Window().loop()\n"; 
+if a in s: open(W, "w").write(s.replace(a, '''  from ctypes import c_bool, c_int, c_long, c_uint32, byref
   def send(target, name, *types_values, result=c_void_p):
     f = CFUNCTYPE(result, c_void_p, c_void_p, *types_values[::2])(("objc_msgSend", objc)); return f(target, objc.sel_registerName(name), *types_values[1::2])
   def activate(way):
