@@ -9,9 +9,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  mac:
+  window:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 8
+    timeout-minutes: 6
     strategy:
       fail-fast: false
       matrix:
@@ -21,18 +21,59 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install
-        run: pip install -q . git+https://github.com/ZetaMap/Kandinsky-Numworks@gtk
-      - name: System
-        run: bash .github/mactest/system.sh
-      - name: Kandinsky window
-        timeout-minutes: 2
-        run: python .github/mactest/window.py
-      - name: Activate the window, from the background
-        if: always()
-        timeout-minutes: 2
-        run: python .github/mactest/activate.py runner plain nothing ignoring running carbon force
-      - name: Activate the window, from Terminal
-        if: always()
-        timeout-minutes: 2
-        run: python .github/mactest/activate.py Terminal plain nothing ignoring running carbon force
+      - run: pip install -q . ./.github/mactest/k
+      - run: |
+          bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
+          python .github/mactest/window.py
+
+  ends:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-latest, macos-15-intel ]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q . ./.github/mactest/k
+      - run: |
+          bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
+          python .github/mactest/ends.py
+
+  both:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-latest, macos-15-intel ]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q . ./.github/mactest/k
+      - run: |
+          bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
+          python .github/mactest/both.py
+
+  terminal:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-latest ]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q . ./.github/mactest/k
+      - run: |
+          bash .github/mactest/system.sh 2>&1 | grep -E "ProductVersion|now,|Python"
+          python .github/mactest/terminal.py
+          brew install -q --cask iterm2 > /dev/null 2>&1; rm -f /tmp/term.log; APP=iTerm python .github/mactest/terminal.py

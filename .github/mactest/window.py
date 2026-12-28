@@ -10,10 +10,7 @@ print(f"{(w.frames-f)/2:.0f} images/s while drawing, {n/2:.0f} set_pixel/s"); pr
 t = time.time(); k.wait_vblank(); print(f"wait_vblank: {1000*(time.time()-t):.0f} ms")
 ws = front(); print("windows from the front:", ws[:8]); print("kandinsky is in front:", next((p for p, _, layer, *_ in ws if layer == 0), 0) == w.process.pid, "| child", w.process.pid)
 picture("window")
-import ion; ion.keydown(0)
-def click(x, y):
-  for kind in Quartz.kCGEventMouseMoved, Quartz.kCGEventLeftMouseDown, Quartz.kCGEventLeftMouseUp: Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateMouseEvent(None, kind, (x, y), 0)); time.sleep(.1)
-b = next(x["kCGWindowBounds"] for x in Quartz.CGWindowListCopyWindowInfo(1, 0) if x["kCGWindowOwnerPID"] == w.process.pid); click(b["X"]+b["Width"]/2, b["Y"]+b["Height"]/2); time.sleep(.8); press_all(ion)
+import ion; ion.keydown(0); press_all(ion)
 post(59, True); post(31, True, 0x40001); post(31, False, 0x40001); post(59, False); time.sleep(.2); print("ctrl+o changed the OS:", w.os == 1, "| held:", ion.get_keys())
 post(59, True); post(35, True, 0x40001); post(35, False, 0x40001); post(59, False); time.sleep(.2); print("ctrl+p paused:", w.paused)
 post(59, True); post(35, True, 0x40001); post(35, False, 0x40001); post(59, False); time.sleep(.2); print("ctrl+p resumed:", not w.paused)

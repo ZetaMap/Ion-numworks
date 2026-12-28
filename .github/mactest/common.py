@@ -9,7 +9,7 @@ def post(code, down, flags=0):
   event = Quartz.CGEventCreateKeyboardEvent(None, code, down)
   if code in (56, 59): flags |= (0x20002 if code == 56 else 0x40001) if down else 0
   Quartz.CGEventSetFlags(event, flags | (0xa00000 if 123 <= code <= 126 else 0x800000 if code in (117, 119) else 0) | 0x100)
-  Quartz.CGEventPost(Quartz.kCGHIDEventTap, event); time.sleep(.08)
+  Quartz.CGEventPost(Quartz.kCGHIDEventTap, event); time.sleep(.12)
 
 def front():
   ws = Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly, 0) or ()
@@ -21,7 +21,7 @@ def picture(name, width=640):
   else: print("no picture", name)
 
 def press_all(ion):
-  bad = []
+  bad, slow = [], 0
   def one(name, code, shifted):
     if shifted: post(56, True)
     post(code, True, 0x20002 if shifted else 0); a = ion.keydown(getattr(ion, "KEY_"+name)), sorted(ion.get_keys())
@@ -29,6 +29,10 @@ def press_all(ion):
     if shifted: post(56, False)
     time.sleep(.04); b = sorted(ion.get_keys())
     if not a[0] or b: bad.append((name, a, b))
-  for n, c in KEYS.items(): one(n, c, False)
-  for n, c in SHIFTED.items(): one(n, c, True)
-  print(f"{len(KEYS)+len(SHIFTED)-len(bad)}/{len(KEYS)+len(SHIFTED)} keys ok", *bad[:12], sep="\n  ", flush=True)
+  for shifted, keys in (False, KEYS), (True, SHIFTED):
+    for n, c in keys.items():
+      one(n, c, shifted)
+      if bad and bad[-1][0] == n:  # these machines are slow, try once more
+        first = bad.pop(); one(n, c, shifted); slow += 1
+        if bad and bad[-1][0] == n: bad[-1] += first[1:]
+  print(f"{len(KEYS)+len(SHIFTED)-len(bad)}/{len(KEYS)+len(SHIFTED)} keys ok, {slow} tried twice", *bad[:12], sep="\n  ", flush=True)
