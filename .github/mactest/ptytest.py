@@ -48,7 +48,7 @@ for exact in (True, False):
   t.read(.2); t.send("ion.keydown(0)\r"); t.read(.5); n = len(t.out); t.send("print('a'+'b')\r"); check("prompt after another keydown()", t.wait(b"ab"), t.out[n:][-300:])
   t.read(.2); t.send("input('q? ')\r"); t.read(.4); t.send("yes\r"); check("input() at the prompt", t.wait(b"'yes'"), t.out[-300:]); t.send("exit()\r"); r = t.end(); check("exit()", r == 0, r)
   if exact:
-    t = Term("-c", "import ion, time\nion.keydown(0); time.sleep(.3)\nfor i in range(3): print(sorted(ion._ion.held()), flush=True); time.sleep(.3)", exact=True); t.read(.2); t.send("\x1b[1;1:1D"); t.wait(b"[0]"); t.send("\x1b[O"); r = t.end(); check("released when the focus is lost", b"[]" in t.out, t.out[-100:])
+    t = Term("-c", "import ion, time\nion.keydown(0); print('go', flush=True); time.sleep(.3)\nfor i in range(3): print(sorted(ion._ion.held()), flush=True); time.sleep(.3)", exact=True); t.wait(b"go"); t.read(.1); t.send("\x1b[1;1:1D"); t.wait(b"[0]"); t.send("\x1b[O"); r = t.end(); check("released when the focus is lost", b"[]" in t.out, t.out[-100:])
   for sig in (signal.SIGKILL, signal.SIGTERM):
     t = Term("-c", "import ion, time\nion.keydown(0); print('go', flush=True); time.sleep(9)", exact=exact); t.wait(b"go"); t.read(.2); n = len(t.out)
     hold = os.open(ptsname(t.fd).decode(), os.O_RDWR | os.O_NOCTTY); os.kill(t.pid, sig); os.waitpid(t.pid, 0); t.read(.3)
