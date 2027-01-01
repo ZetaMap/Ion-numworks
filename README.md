@@ -15,6 +15,14 @@ To install from local folder, use: ``pip install .``
 If your script uses kandinsky, the keys are read directly from its window. <br>
 Otherwise, they are read from the console, or the IDE, running the script.
 
+On Linux with Wayland, or with SSH, the keys are read by the terminal itself:
+* **kitty, foot, Ghostty, VS Code, ...** *(the ones that know the [kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/))* tell exactly when a key is pressed and released.
+* **GNOME Terminal, XFCE, MATE, Terminator, ...** *(the ones made with GTK 3)* also tell it exactly, but only with Wayland.
+* The others, and these ones with SSH or tmux, only repeat the character of the held key. So ion sees a short press, then nothing until the repetition starts, and only sees ``shift`` with an uppercase letter or an arrow, and ``alpha`` with a letter or an arrow, never alone. To have better controls, reduce the repeat delay of the keyboard in the system settings, or import kandinsky to use its window.
+* With an AZERTY keyboard, type ``^`` twice or use AltGr+9, because terminals wait for the next letter before giving it.
+
+If there is no terminal, like in some IDEs, the kandinsky window is opened to type in it. *(only if the module is installed)*
+
 
 ### More
 I also created the porting of the [Numworks' Kandinsky module](https://github.com/ZetaMap/Kandinsky-Numworks)
@@ -162,5 +170,7 @@ os.environ['ION_DISABLE_KANDINSKY_INPUT_ONLY'] = ''
 * Get keyboard inputs everywhere (not only from kandinsky window or python console):
 ```python
 # Allow to get inputs from entire system, like previous version of library
+# Note: Wayland doesn't allow it, except for the windows still using X11.
+#       But KDE can, with 'Always' in System Settings > Application Permissions > Legacy X11 App Support
 os.environ['ION_ENABLE_GET_INPUT_EVERYWHERE'] = ''
 ```

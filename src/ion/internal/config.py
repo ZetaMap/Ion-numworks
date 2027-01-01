@@ -15,5 +15,6 @@ EVERYWHERE = "ION_ENABLE_GET_INPUT_EVERYWHERE" in environ
 CONSOLE = EVERYWHERE or "ION_DISABLE_KANDINSKY_INPUT_ONLY" in environ
 
 
-######### Delay, in seconds #########
+######### Delays, in seconds #########
 REFRESH = .005  # before asking the system again for the keys held down, because it takes time to answer
+RELEASE = .12  # after which a key is released, when the terminal only repeats its character
