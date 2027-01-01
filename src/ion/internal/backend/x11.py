@@ -14,6 +14,9 @@ class X11Keyboard(ListenerKeyboard):
     self.root = self.display.screen().root
     super().__init__()
 
+  def physical(self, key):
+    return self.keycode(key.vk) if getattr(key, "vk", None) else key  # X11 identifies the keys by what they type
+
   def keycode(self, symbol):
     return min(self.display.keysym_to_keycodes(symbol), default=(0, 0))[0]  # some symbols are also on special keys
 
