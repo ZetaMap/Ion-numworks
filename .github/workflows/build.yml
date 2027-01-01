@@ -1,0 +1,46 @@
+name: Build
+
+on:
+  push:
+    branches: [ "**" ]
+    tags-ignore: [ "**" ]
+  pull_request:
+  release:
+    types: [published, edited]
+
+jobs:
+  build:
+    name: Build
+    # Only run on PRs if the source branch is on someone else's repo
+    if: ${{ github.event_name != 'pull_request' || github.repository != github.event.pull_request.head.repo.full_name }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.x
+
+      - name: Build Artifact
+        run: |
+          pip install build "twine>=7"
+          python -m build
+          twine check --strict dist/*
+
+      - name: Upload Artifact to Actions
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/*.whl
+          archive: false
+          if-no-files-found: error
+
+      - name: Publish Artifact
+        if: ${{ github.event_name == 'release' }}
+        # A version can't be sent twice, so nothing happens when the release is only edited
+        run: twine upload --skip-existing dist/*
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
