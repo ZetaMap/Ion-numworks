@@ -37,7 +37,9 @@ class X11Keyboard(ListenerKeyboard):
     return {self.owner(window) for window in self.read_property(self.root, "_NET_CLIENT_LIST")}
 
   def parent(self, pid):
-    with open(f"/proc/{pid}/stat") as stat: return int(stat.read().rpartition(")")[2].split()[1])
+    with suppress(FileNotFoundError):  # only on Linux
+      with open(f"/proc/{pid}/stat") as stat: return int(stat.read().rpartition(")")[2].split()[1])
+    return super().parent(pid)
 
   def focus(self):
     active = self.read_property(self.root, "_NET_ACTIVE_WINDOW")  # empty if the window manager doesn't tell it, 0 for a window of Wayland

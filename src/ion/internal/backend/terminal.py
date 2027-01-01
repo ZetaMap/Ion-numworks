@@ -53,7 +53,8 @@ class TerminalKeyboard(Keyboard):
     return b"u" in answer
 
   def start(self):
-    self.guard = Popen(["sh", "-c", GUARD, self.protocol[1]], stdin=PIPE, stdout=self.file, start_new_session=True)
+    # macOS doesn't let another session use a file opened from /dev/tty
+    self.guard = Popen(["sh", "-c", GUARD, self.protocol[1]], stdin=PIPE, stdout=0 if os.isatty(0) else 1, start_new_session=True)
     termios.tcsetattr(self.file, termios.TCSAFLUSH, self.raw)
     os.write(self.file, self.protocol[0])
     self.reading.set()

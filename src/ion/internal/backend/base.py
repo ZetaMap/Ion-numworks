@@ -1,5 +1,6 @@
 """What is common to all the ways to read the keyboard."""
 import os
+from subprocess import check_output
 from time import monotonic
 
 from .. import config
@@ -12,7 +13,7 @@ class Keyboard:
   read_keys() must be overridden, and the following methods too when the keys can come from any window:
     - window_pids()
     - focus()
-    - parent(pid)
+    - parent(pid), if the system doesn't have the ps command
   """
 
   held, expiry = [], 0
@@ -47,7 +48,7 @@ class Keyboard:
 
   def parent(self, pid):
     """Pid of the process that started this one"""
-    raise NotImplementedError
+    return int(check_output(["ps", "-o", "ppid=", "-p", str(pid)]))
 
   def focus(self):
     """Pid of the process whose window has the focus, 0 if it hides it, -1 if there is no window"""
