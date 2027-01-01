@@ -1,4 +1,5 @@
-"""The heart of the library: the keys held down in the kandinsky window or, without it, in the console running the script."""
+"""The heart of the library: the keys held down, read from the kandinsky window or, without it, from the console running the script."""
+import sys
 from functools import wraps
 from random import uniform
 
@@ -7,6 +8,7 @@ from . import config, keys
 
 class Ion:
   brightness = 240
+  kandinsky = None  # its core once the script uses it, False if it's too old
 
   def event(self, prototype):
     """Decorator: add the prototype to __all__, check the arguments with it, then fire the method of the same name."""
@@ -25,8 +27,18 @@ class Ion:
 
   def held(self):
     """Codes of the keys held down."""
-    from . import backend
-    return keys.codes(backend.pressed_keys())
+    if self.kandinsky is None and "kandinsky" in sys.modules:  # only if the script did it, because the import opens its window
+      try: from kandinsky.internal.core import core
+      except ImportError: core = False  # before kandinsky 3
+      self.kandinsky = core
+    names = []
+    if self.kandinsky:
+      self.kandinsky.verify()
+      names += self.kandinsky.window.keys.values()
+    if config.CONSOLE or not self.kandinsky:
+      from . import backend
+      names += backend.pressed_keys()
+    return keys.codes(names)
 
 ### methods
   def keydown(self, k):

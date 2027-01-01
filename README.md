@@ -7,7 +7,13 @@ This is a porting of the Numworks module, and add other methods created by other
 
 ### Installation
 This library needs Python 3.8 or newer. You can download it on [pypi.org](https://pypi.org/project/ion-numworks), download files of the [latest release](https://github.com/ZetaMap/Ion-numworks/releases/latest), or simply run this command: ``pip install ion-numworks``. <br>
+To also get the [kandinsky module](https://github.com/ZetaMap/Kandinsky-Numworks), use: ``pip install ion-numworks[kandinsky]`` <br>
 To install from local folder, use: ``pip install .``
+
+
+### How it works
+If your script uses kandinsky, the keys are read directly from its window. <br>
+Otherwise, they are read from the console, or the IDE, running the script.
 
 
 ### More

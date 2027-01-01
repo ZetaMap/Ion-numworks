@@ -21,6 +21,9 @@ classifiers = [
 requires-python = ">=3.8"
 dependencies = ["pynput"]
 
+[project.optional-dependencies]
+kandinsky = ["kandinsky>=3"]
+
 [project.urls]
 Source = "https://github.com/ZetaMap/Ion-numworks"
 Issues = "https://github.com/ZetaMap/Ion-numworks/issues"

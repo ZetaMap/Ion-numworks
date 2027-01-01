@@ -1,4 +1,4 @@
-"""The keyboard of the computer, read for the kandinsky window or, without it, for the console or the IDE running the script."""
+"""The keyboard of the console or of the IDE running the script, only read when there is no kandinsky window."""
 import os, sys
 from warnings import warn
 
@@ -28,5 +28,6 @@ if not config.EVERYWHERE:
   # No valid (parent) window found!
   # Python probably started in no-shell-mode and/or by a task
   # So will not log python console inputs
-  elif not keyboard.console_pid and (config.CONSOLE or "kandinsky" not in sys.modules):
-    alert("unable to find the window of the console, its keys will not be read")
+  elif not keyboard.console_pid: alert("unable to find the window of the console, its keys will not be read")
+# Check version of kandinsky to print an warning if is 'too old'
+if "kandinsky" in sys.modules and "kandinsky.internal.core" not in sys.modules: alert("this version of kandinsky is outdated, please upgrade it")
