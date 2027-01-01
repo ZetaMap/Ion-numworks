@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ion-numworks"
+dynamic = ["version"]
+description = "The porting of the Ion module, from Numworks, for PC."
+readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "ZetaMap" }]
+keywords = ["numworks", "ion", "kandinsky", "keyboard", "emulator"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS :: MacOS X",
+  "Typing :: Typed",
+]
+requires-python = ">=3.8"
+dependencies = ["pynput"]
+
+[project.urls]
+Source = "https://github.com/ZetaMap/Ion-numworks"
+Issues = "https://github.com/ZetaMap/Ion-numworks/issues"
+
+[tool.hatch.version]
+path = "src/ion/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ion"]

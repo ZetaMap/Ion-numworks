@@ -6,7 +6,7 @@ This is a porting of the Numworks module, and add other methods created by other
 
 
 ### Installation
-You can download it on [pypi.org](https://pypi.org/project/ion-numworks), download files of the [latest release](https://github.com/ZetaMap/Ion-numworks/releases/latest), or simply run this command to install library: ``pip install ion-numworks``. <br>
+This library needs Python 3.8 or newer. You can download it on [pypi.org](https://pypi.org/project/ion-numworks), download files of the [latest release](https://github.com/ZetaMap/Ion-numworks/releases/latest), or simply run this command: ``pip install ion-numworks``. <br>
 To install from local folder, use: ``pip install .``
 
 
@@ -100,6 +100,8 @@ I also created the porting of the [Numworks' Kandinsky module](https://github.co
 | Ans          | A                 | KEY_ANS              | 51
 | EXE          | Insert *(For MacOS: Shift+Return)*           | KEY_EXE              | 52
 
+*On AZERTY keyboards, the digits can be typed with Shift, with Caps Lock (except on MacOS), or with the numpad.*
+
 
 ### Environ variables
 > [!IMPORTANT]
@@ -133,7 +135,7 @@ os.environ['ION_OS_MODE'] = '<number>'
 
 * Enable debug mode:
 ```python
-# Print full error stacktrace, the pressed key and methods calls
+# Print full error stacktrace and methods calls, with their result
 os.environ['ION_ENABLE_DEBUG'] = ''
 ```
 
@@ -147,7 +149,7 @@ os.environ['ION_DISABLE_WARNINGS'] = ''
 ```python
 # This options allow keyboard inputs reading from the python console and the kandinsky window
 # By default it only reads the kandinsky window (only if focused by user)
-# Note: if kandinsky is not imported globally, this option is enabled by default
+# Note: if kandinsky is not imported, this option is enabled by default
 os.environ['ION_DISABLE_KANDINSKY_INPUT_ONLY'] = ''
 ```
 
