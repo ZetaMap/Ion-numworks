@@ -19,7 +19,6 @@ classifiers = [
   "Typing :: Typed",
 ]
 requires-python = ">=3.8"
-dependencies = ["pynput", "python-xlib; 'bsd' in sys_platform"]
 
 [project.optional-dependencies]
 kandinsky = ["kandinsky>=3"]

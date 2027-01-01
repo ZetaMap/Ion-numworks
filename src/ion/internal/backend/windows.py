@@ -1,15 +1,26 @@
 """The keys held down in the windows of Windows."""
-from ctypes import WINFUNCTYPE, WinDLL, byref, c_int, c_size_t, c_ssize_t, c_ulong, sizeof
+from ctypes import WINFUNCTYPE, WinDLL, byref, c_int, c_size_t, c_ssize_t, c_ubyte, c_ulong, c_void_p, create_unicode_buffer, sizeof
 
-from .listener import ListenerKeyboard
+from .base import Keyboard
 
 user32, kernel32, ntdll = WinDLL("user32"), WinDLL("kernel32"), WinDLL("ntdll")
+user32.GetKeyboardLayout.restype = c_void_p
 
 
-class WindowsKeyboard(ListenerKeyboard):
-  def digit(self, code):
-    if 96 <= code < 106: return chr(code-48)  # numpad
-    if 48 <= code < 58 and user32.GetKeyState(20) & 1 and not user32.GetAsyncKeyState(16) & 0x8000: return chr(code)  # caps lock gives the digits of AZERTY
+class WindowsKeyboard(Keyboard):
+  def read_keys(self):
+    codes, state = [code for code in range(8, 256) if user32.GetAsyncKeyState(code) & 0x8000], (c_ubyte*256)()
+    for code in codes: state[code] = 128
+    if not state[165]: state[17] = 0  # ctrl changes the characters, except with alt gr
+    state[20] = user32.GetKeyState(20) & 1
+    layout = c_void_p(user32.GetKeyboardLayout(user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), None)))
+    return [self.name(code, state, layout) for code in codes]
+
+  def name(self, code, state, layout):
+    if 48 <= code < 58 and state[20] and not state[16]: return chr(code)  # caps lock gives the digits of AZERTY
+    typed = create_unicode_buffer(8)
+    user32.ToUnicodeEx(code, 0, state, typed, len(typed), 4, layout)
+    return typed[0] if typed[0].isprintable() else f"#{code}"
 
   def find_console(self):
     window = user32.GetAncestor(kernel32.GetConsoleWindow(), 3)  # Windows Terminal owns it without being a parent of the script
