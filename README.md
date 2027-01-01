@@ -149,6 +149,11 @@ os.environ['KANDINSKY_OS_MODE'] = '<number>'
 os.environ['ION_OS_MODE'] = '<number>'
 ```
 
+* To make VS Code only suggest the methods of this mode, also create a ``pyrightconfig.json`` file in the folder you open (without it, all the methods are suggested):
+```json
+{ "defineConstant": { "KANDINSKY_OS_MODE": "<number>" } }
+```
+
 * Enable debug mode:
 ```python
 # Print full error stacktrace and methods calls, with their result
